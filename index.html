@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f4f2eb">
+  <title>Sight Reading Studio</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./app.mjs"></script>
+</head>
+<body>
+  <main>
+    <header class="masthead">
+      <div class="identity"><span class="mark" aria-hidden="true">♪</span><span>Piano practice</span></div>
+      <h1>Sight Reading Studio</h1>
+      <p>Play each note as it reaches the line.</p>
+    </header>
+
+    <section class="score" aria-label="Scrolling sheet music">
+      <div class="score-header">
+        <div>
+          <h2 id="staff-title">Treble staff</h2>
+          <p id="range-label">Right hand · C4–C5</p>
+        </div>
+        <div class="meter-label">4/4 <span>·</span> Crotchets</div>
+      </div>
+      <canvas id="staff" role="img" aria-label="Treble clef in four-four time, with scrolling quarter notes"></canvas>
+      <div class="score-footer">
+        <div class="session"><span class="status-dot"></span><span id="status" role="status">Ready to play</span></div>
+        <div class="beats" aria-hidden="true">
+          <span>1</span><span>2</span><span>3</span><span>4</span>
+        </div>
+        <span id="lookahead">1 bar ahead</span>
+      </div>
+    </section>
+
+    <section class="controls" aria-label="Practice settings">
+      <fieldset class="hand">
+        <legend>Hand</legend>
+        <div class="choice-row">
+          <label><input type="radio" name="clef" value="treble" checked><span>Treble <small>Right hand</small></span></label>
+          <label><input type="radio" name="clef" value="bass"><span>Bass <small>Left hand</small></span></label>
+        </div>
+      </fieldset>
+
+      <fieldset class="intervals">
+        <legend>Intervals</legend>
+        <div class="choice-row">
+          <label><input type="checkbox" value="1" checked><span>Step <small>±1 note</small></span></label>
+          <label><input type="checkbox" value="2" checked><span>Skip <small>±2 notes</small></span></label>
+          <label><input type="checkbox" value="3" checked><span>Hop <small>±3 notes</small></span></label>
+          <label><input type="checkbox" value="4" checked><span>Jump <small>±4 notes</small></span></label>
+        </div>
+      </fieldset>
+
+      <div class="transport">
+        <div class="tempo">
+          <label for="tempo">Tempo</label>
+          <button id="slower" type="button" aria-label="Decrease tempo by 1 BPM">−</button>
+          <output for="tempo" id="bpm">72 <small>BPM</small></output>
+          <button id="faster" type="button" aria-label="Increase tempo by 1 BPM">+</button>
+          <input id="tempo" type="range" min="40" max="200" value="72" aria-valuetext="72 BPM">
+        </div>
+        <button type="button" id="play"><span class="play-icon" aria-hidden="true"></span><span id="play-label">Start practice</span></button>
+      </div>
+    </section>
+  </main>
+</body>
+</html>
