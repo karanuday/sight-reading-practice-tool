@@ -26,7 +26,9 @@ button { cursor: pointer; }
 button:disabled { cursor: default; opacity: .55; }
 :focus-visible { outline: 2px solid var(--green); outline-offset: 3px; }
 
-.masthead { margin-bottom: 28px; }
+.masthead { position: relative; margin-bottom: 28px; }
+.version { position: absolute; top: 0; right: 0; color: var(--muted); font-size: .75rem; }
+.credit { margin-top: 12px; color: var(--muted); font-size: .72rem; text-align: right; }
 .identity { display: flex; align-items: center; gap: 9px; color: var(--green); font-size: .83rem; font-weight: 650; }
 .mark { display: grid; place-items: center; width: 27px; height: 27px; border-radius: 8px; background: var(--green); color: white; font-family: Georgia, serif; font-size: 20px; }
 h1, h2, p { margin: 0; }
