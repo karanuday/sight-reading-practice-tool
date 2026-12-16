@@ -1,4 +1,4 @@
-import { nextNote, metronome, staffSpacing } from './practice.mjs';
+import { nextNote, staffSpacing } from './practice.mjs';
 
 const canvas = document.querySelector('#staff');
 const context = canvas.getContext('2d');
@@ -15,22 +15,18 @@ const faster = document.querySelector('#faster');
 const play = document.querySelector('#play');
 const playLabel = document.querySelector('#play-label');
 
-const baseBpm = 80;
-const { sound, secondsPerBeat } = metronome(baseBpm);
-const audio = new Audio(URL.createObjectURL(sound));
-audio.loop = true;
-audio.preservesPitch = false;
-
+let audio;
+let metronome;
+let pendingBeats = [];
+let activeBeat;
 let isRunning = false;
 let frame = 0;
-let previousTime = 0;
-let loopBeats = 0;
 let notes = [];
 let firstNote = 0;
 
 function updateTempo(value) {
   tempo.value = value;
-  audio.playbackRate = tempo.valueAsNumber / baseBpm;
+  if (metronome) metronome.parameters.get('bpm').value = tempo.valueAsNumber;
   bpm.firstChild.textContent = `${tempo.value} `;
   tempo.setAttribute('aria-valuetext', `${tempo.value} BPM`);
   slower.disabled = tempo.value === tempo.min;
@@ -150,21 +146,24 @@ function setStatus(message) {
   if (status.textContent !== message) status.textContent = message;
 }
 
-function beatPosition() {
-  const time = audio.currentTime;
-  if (time < previousTime - secondsPerBeat * 16) loopBeats += 32;
-  previousTime = time;
-  return loopBeats + time / secondsPerBeat;
-}
-
 function render() {
-  const elapsed = beatPosition();
-  const position = elapsed - 4;
-  const beat = Math.floor(elapsed) % 4;
-  setStatus(position < 0 ? 'Count-in' : 'Playing');
-  indicators.forEach((indicator, index) => indicator.classList.toggle('active', index === beat));
-  draw(position, Math.floor(position));
+  const timestamp = audio.getOutputTimestamp?.();
+  const time = timestamp?.performanceTime
+    ? timestamp.contextTime
+    : audio.currentTime - audio.baseLatency;
+
+  while (pendingBeats.length && pendingBeats[0].time <= time) {
+    activeBeat = pendingBeats.shift();
+  }
   frame = requestAnimationFrame(render);
+  if (!activeBeat) return;
+
+  const progress = Math.min(1 - Number.EPSILON, (time - activeBeat.time) / activeBeat.duration);
+  const position = activeBeat.index - 4 + progress;
+  const beat = activeBeat.index % 4;
+  setStatus(activeBeat.index < 4 ? 'Count-in' : 'Playing');
+  indicators.forEach((indicator, index) => indicator.classList.toggle('active', index === beat));
+  draw(position, activeBeat.index - 4);
 }
 
 function setRunning(running) {
@@ -177,8 +176,16 @@ function setRunning(running) {
 }
 
 function stop(message = 'Ready to play') {
-  audio.pause();
-  audio.currentTime = 0;
+  if (metronome) {
+    metronome.port.onmessage = null;
+    metronome.port.close();
+    metronome.disconnect();
+    metronome = undefined;
+  }
+  audio?.close();
+  audio = undefined;
+  activeBeat = undefined;
+  pendingBeats = [];
   cancelAnimationFrame(frame);
   setRunning(false);
   setStatus(message);
@@ -191,19 +198,29 @@ play.addEventListener('click', async () => {
     stop();
     return;
   }
-  loopBeats = 0;
-  previousTime = 0;
   setRunning(true);
   setStatus('Starting…');
+  let session;
   try {
-    await audio.play();
+    session = new AudioContext({ latencyHint: 'interactive' });
+    audio = session;
+    await Promise.all([
+      session.resume(),
+      session.audioWorklet.addModule(new URL('./metronome.mjs', import.meta.url)),
+    ]);
+    if (audio !== session) return;
+    metronome = new AudioWorkletNode(session, 'practice-metronome', {
+      numberOfInputs: 0,
+      outputChannelCount: [1],
+      parameterData: { bpm: tempo.valueAsNumber },
+    });
+    metronome.port.onmessage = event => pendingBeats.push(event.data);
+    metronome.onprocessorerror = () => stop('Audio unavailable. Tap Start to retry.');
+    metronome.connect(session.destination);
+    render();
   } catch {
-    if (isRunning && audio.paused) stop('Audio unavailable. Tap Start to retry.');
-    return;
+    if (audio === session) stop('Audio unavailable. Tap Start to retry.');
   }
-  if (!isRunning) return;
-  cancelAnimationFrame(frame);
-  render();
 });
 
 tempo.addEventListener('input', () => updateTempo(tempo.value));
@@ -220,10 +237,6 @@ intervals.addEventListener('change', event => {
   resetPreview();
 });
 
-audio.addEventListener('timeupdate', () => {
-  if (isRunning) beatPosition();
-});
-audio.addEventListener('error', () => stop('Audio unavailable. Tap Start to retry.'));
 new ResizeObserver(() => {
   if (!isRunning) draw(0, -1);
 }).observe(canvas);
