@@ -6,9 +6,9 @@ class PracticeMetronome extends AudioWorkletProcessor {
   nextFrame;
   constructor({ processorOptions } = {}) {
     super();
-    const { meter = 4, position = 0 } = processorOptions ?? {};
+    const { meter = 4, startBeat = 0 } = processorOptions ?? {};
     this.meter = meter;
-    this.position = position;
+    this.startBeat = startBeat;
     this.beat = -4;
   }
 
@@ -27,10 +27,8 @@ class PracticeMetronome extends AudioWorkletProcessor {
         this.clickStart = frame;
         this.frequency = accent ? 1100 : 800;
         this.volume = accent ? .72 : .39;
-        const remaining = 1 - (index - Math.floor(index));
-        const frames = remaining * sampleRate * 60 / bpm[0];
-        this.nextFrame = Math.max(frame + 1, this.nextFrame + frames);
-        this.beat = index === -1 ? this.position : Math.floor(index) + 1;
+        this.nextFrame += sampleRate * 60 / bpm[0];
+        this.beat = index === -1 ? this.startBeat : index + 1;
         this.port.postMessage({
           index,
           time: frame / sampleRate,

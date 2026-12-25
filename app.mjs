@@ -61,10 +61,13 @@ function draw() {
   const bars = spacing.beats / meter;
   lookahead.textContent = bars === 1 ? '1 bar ahead' : `${bars} bars ahead`;
 
-  const staffHeight = height - (noteLabels.checked ? 16 : 0);
+  const numberHeight = 20;
+  const staffHeight = height - numberHeight;
   const highBass = maxStep === 14 && !treble;
-  const gap = Math.min(15, staffHeight / (highBass ? 12 : 10));
-  const middle = staffHeight / 2 + (highBass ? gap * 1.25 : 0);
+  const gap = Math.min(15, staffHeight / (highBass ? 12 : 10), (staffHeight - 52) / (highBass ? 9.5 : 8));
+  const staffCenter = numberHeight + staffHeight / 2;
+  // Leave room for the bar badge above the highest labeled bass note on short screens.
+  const middle = highBass ? Math.max(staffCenter + gap * 1.25, 6.5 * gap + (noteLabels.checked ? 50 : 33)) : staffCenter;
   const bottom = middle + gap * 2;
   const top = middle - gap * 2;
   const trackStart = playX - 16;
@@ -107,17 +110,34 @@ function draw() {
   context.fillStyle = '#31543b';
   context.fill();
 
+  context.save();
+  context.textAlign = 'center';
+  context.textBaseline = 'middle';
+  context.font = '600 13px system-ui';
+  const highestNote = yFor(startPosition + maxStep);
+  const numberY = Math.max(12, Math.round(Math.min(top - gap * 1.8 - 15, highestNote - (noteLabels.checked ? 38 : 21))));
+  const barWidth = meter * spacing.pixels;
+  const barStart = playX + (firstNote - position - .5) * spacing.pixels;
+  for (let offset = 0; offset <= bars + 1; offset++) {
+    const center = barStart + (offset + .5) * barWidth;
+    const bar = firstNote / meter + offset + 1;
+    // Keep the current number readable when its center scrolls past the playhead.
+    const x = Math.round(Math.max(playX, center));
+    context.beginPath();
+    context.arc(x, numberY, 11, 0, 2 * Math.PI);
+    context.fillStyle = '#000';
+    context.fill();
+    context.fillStyle = '#fff';
+    context.fillText(String(bar), x, numberY, 17);
+  }
+  context.restore();
+
   const visibleFirst = Math.max(firstNote, Math.floor(position - 16 / spacing.pixels));
   const visibleLast = Math.max(0, Math.ceil(position + spacing.beats + 1));
   const distances = [...intervals.querySelectorAll(':checked')].map(input => Number(input.value));
   while (firstNote + notes.length <= visibleLast) {
     notes.push(nextNote(notes.at(-1), distances, Math.random, maxStep));
   }
-  if (visibleFirst > firstNote) {
-    notes.splice(0, visibleFirst - firstNote);
-    firstNote = visibleFirst;
-  }
-
   for (let index = visibleFirst; index <= visibleLast; index++) {
     const x = playX + (index - position) * spacing.pixels;
     if (index > 0 && index % meter === 0) {
@@ -139,13 +159,18 @@ function draw() {
     context.beginPath();
     context.ellipse(x, y, half * 1.14, half * .72, -.32, 0, 2 * Math.PI);
     context.fill();
-    if (noteLabels.checked) {
-      context.font = '600 13px system-ui';
-      context.fillText(letters[notes[index - firstNote] % 7], x - 4.5, height - 7);
-    }
     const stemUp = staffPosition < 4;
     const stemX = x + (stemUp ? 1 : -1) * half;
     line(stemX, y, stemX, y + (stemUp ? -1 : 1) * gap * 2.7, ink, 1.45);
+    if (noteLabels.checked) {
+      const labelY = y + (stemUp ? 17 : -17);
+      context.fillStyle = '#fffdf8';
+      context.fillRect(x - 6, labelY - 7, 12, 14);
+      context.fillStyle = ink;
+      context.font = '600 13px system-ui';
+      context.textAlign = 'center';
+      context.fillText(letters[notes[index - firstNote] % 7], x, labelY + 4.5);
+    }
   }
   context.restore();
 
@@ -160,7 +185,7 @@ function resetPreview() {
   const treble = hand.querySelector(':checked').value === 'treble';
   const octaves = Number(settings.querySelector('[name=octaves]:checked').value);
   maxStep = octaves * 7;
-  meter = Number(settings.querySelector('[name=meter]:checked').value);
+  meter = Number(settings.querySelector('[name=meter]').value);
   document.querySelector('#signature').textContent = meter + '/4';
   const low = treble ? 4 : 3;
   firstNote = 0;
@@ -201,9 +226,14 @@ function render() {
     showBeats(4, index + 4);
     return;
   }
-  playingBeat = Math.floor(index);
+  playingBeat = index;
+  // Keep the complete current bar so Pause can replay its original notes.
+  if (index > firstNote && index % meter === 0) {
+    notes.splice(0, index - firstNote);
+    firstNote = index;
+  }
   const progress = Math.min(1, Math.max(0, (time - activeBeat.time) / duration));
-  position = index + (playingBeat + 1 - index) * progress;
+  position = index + progress;
   setStatus('Playing');
   showBeats(meter, playingBeat % meter);
   draw();
@@ -217,6 +247,7 @@ function setRunning(running) {
   score.toggleAttribute('data-running', running);
   play.toggleAttribute('data-running', running);
   playLabel.textContent = running ? 'Pause' : paused ? 'Resume' : 'Start practice';
+  play.title = playLabel.textContent;
 }
 
 function stop(message = 'Ready to play', pause = false) {
@@ -235,9 +266,7 @@ function stop(message = 'Ready to play', pause = false) {
   cancelAnimationFrame(frame);
   setRunning(false);
   setStatus(message);
-  if (paused) {
-    showBeats(meter, playingBeat % meter);
-  } else {
+  if (!paused) {
     position = 0;
     playingBeat = -1;
     resetPreview();
@@ -245,17 +274,28 @@ function stop(message = 'Ready to play', pause = false) {
 }
 
 document.querySelector('#reset').addEventListener('click', () => stop());
-settingsToggle.addEventListener('click', () => {
-  settings.hidden = !settings.hidden;
-  document.querySelector('#tempo-panel').hidden = settings.hidden;
-  settingsToggle.setAttribute('aria-expanded', String(!settings.hidden));
-  settingsToggle.textContent = settings.hidden ? 'Show settings' : 'Hide settings';
+function showSettings(expanded) {
+  settings.classList.toggle('expanded', expanded);
+  settingsToggle.setAttribute('aria-expanded', String(expanded));
+  settingsToggle.setAttribute('aria-label', expanded ? 'Collapse settings' : 'Expand settings');
+}
+
+settingsToggle.addEventListener('click', () => showSettings(!settings.classList.contains('expanded')));
+bpm.addEventListener('click', () => {
+  showSettings(true);
+  tempo.focus({ preventScroll: true });
 });
 
 play.addEventListener('click', async () => {
   if (isRunning) {
     stop('Paused', true);
     return;
+  }
+  if (paused) {
+    position = firstNote;
+    playingBeat = firstNote;
+    showBeats(meter, 0);
+    draw();
   }
   setRunning(true);
   setStatus('Starting…');
@@ -269,7 +309,7 @@ play.addEventListener('click', async () => {
     ]);
     if (audio !== session) return;
     metronome = new AudioWorkletNode(session, 'practice-metronome', {
-      processorOptions: { meter, position },
+      processorOptions: { meter, startBeat: firstNote },
       numberOfInputs: 0,
       outputChannelCount: [1],
       parameterData: { bpm: tempo.valueAsNumber },

@@ -30,8 +30,8 @@ Check bass notes above the staff, three-beat bars after four clicks, pausing mid
 - [x] Extend tests/metronome.test.mjs to assert four lead-in clicks followed by an accented first note and accents every 2, 3 or 4 beats. Check tempo changes. In tests/practice.test.mjs verify whole-bar spacing in each meter.
 - [x] Add 2/4, 3/4 and 4/4 in index.html, defaulting to 4/4. Pass beats per bar to `staffSpacing(width, playhead, landscape, meter = 4)` and the metronome processor. Update app.mjs to draw the signature, barlines, beat dots, accessible description and lookahead from the same choice.
 - [x] In app.mjs and metronome.mjs separate the four count-in clicks from the exercise beat index. Show upcoming notes during the clicks. Preserve the existing quarter-note tempo.
-- [x] Change Start to Pause while playing. Freeze audio and scrolling on Pause. Resume after four clicks with the same notes, beat phase and bar accents. Reset stops playback, clears pending beats and returns to Ready with fresh notes and the selected settings.
-- [x] Check all three meters using audio samples and the on-screen beats. Pause between beats, resume, reset during the lead-in and start again. Verify a single click stream and the correct next note.
+- [x] Change Start to Pause while playing. Pause silences the metronome and holds the score in place. Resume rewinds to the beginning of the current bar and gives four clicks before replaying the same notes. Reset stops playback, clears pending beats and returns to Ready with fresh notes and the selected settings.
+- [x] Check all three meters using audio samples and the on-screen beats. Pause between beats, resume, reset during the lead-in and start again. Verify a single click stream and the first note of the paused bar.
 
 ### 3. Mobile and hidden controls
 

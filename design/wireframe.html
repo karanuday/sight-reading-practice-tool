@@ -1,0 +1,101 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Practice toolbar · Mobile wireframe</title>
+<style>
+@font-face{font-family:Bravura;src:url(../Bravura.woff)}
+*{box-sizing:border-box}
+body{margin:0;background:#dddcd4;color:#25392a;font:15px system-ui}
+main{display:flex;flex-wrap:wrap;gap:32px;justify-content:center;padding:28px 12px}
+section{width:min(390px,100%)}
+h2{margin:0 0 12px;font-size:15px;font-weight:600}
+canvas{width:100%;display:block;border-radius:20px;box-shadow:0 5px 18px #29372912}
+</style>
+<main>
+<section><h2>Quick settings · swipe sideways</h2><canvas width="780" height="1688" aria-label="Compact mobile layout"></canvas></section>
+<section><h2>Expanded settings · tap to collapse</h2><canvas width="780" height="1688" aria-label="Expanded mobile layout"></canvas></section>
+</main>
+<script>
+const green='#31543b',ink='#202820',muted='#566055',border='#d8dbd0',paper='#f4f2eb',card='#fffdf8',pale='#e4eee0'
+function paint(canvas,open){
+ const c=canvas.getContext('2d')
+ c.setTransform(2,0,0,2,0,0)
+ function box(x,y,w,h,r=10,fill=card,stroke=border){
+  c.beginPath();c.roundRect(x,y,w,h,r);c.fillStyle=fill;c.fill()
+  if(stroke){c.strokeStyle=stroke;c.lineWidth=1;c.stroke()}
+ }
+ function text(str,x,y,size=14,color=ink,align='left',weight=500,font='system-ui'){
+  c.fillStyle=color;c.font=weight+' '+size+'px '+font;c.textAlign=align;c.fillText(str,x,y)
+ }
+ function line(x,y,X,Y,color=border,w=1){
+  c.beginPath();c.moveTo(x,y);c.lineTo(X,Y);c.strokeStyle=color;c.lineWidth=w;c.stroke()
+ }
+ function button(label,x,y,w,on=false){
+  box(x,y,w,44,9,on?pale:card,on?'#8da78a':border)
+  text(label,x+w/2,y+27,14,on?green:ink,'center',600)
+ }
+ function row(items,x,y,width,selected){
+  const w=(width-(items.length-1)*6)/items.length
+  items.forEach((item,i)=>button(item,x+i*(w+6),y,w,selected.includes(i)))
+ }
+ box(0,0,390,844,0,paper,null)
+ text('Sight Reading Studio',16,40,30,ink,'left',400,'Georgia')
+ const base=open?406:152
+ box(12,61,366,base-61,16)
+ if(open){
+  text('Tempo',25,95,14,ink,'left',650)
+  button('−',185,70,44);text('72 BPM',273,97,15,green,'center',650);button('+',321,70,44)
+  box(26,127,338,5,2,border,null);box(26,127,75,5,2,green,null);box(91,120,19,19,10,green,null)
+  text('Hand',25,165);text('Octaves',207,165)
+  row(['Left','Right'],25,175,166,[1]);row(['1','2'],207,175,158,[0])
+  text('Time signature',25,246);text('Labels',207,246)
+  button('4/4     ⌄',25,256,166,true);row(['Lines','Notes'],207,256,158,[0,1])
+  text('Intervals',25,325);row(['Step','Skip','Hop','Jump'],25,334,340,[0,1,2,3])
+ }else{
+  c.save();c.beginPath();c.rect(18,65,359,55);c.clip()
+  row(['L','R'],24,73,94,[1]);row(['1','2'],131,73,94,[0])
+  button('4/4 ⌄',238,73,66);button('72 BPM',317,73,80)
+  c.restore()
+ }
+ box(165,base-13,60,30,15,card,null)
+ const y=base+1,dir=open?-1:1
+ line(187,y-dir*2,195,y+dir*5,green,2.5);line(195,y+dir*5,203,y-dir*2,green,2.5)
+ c.save();c.translate(0,base+31)
+ box(12,0,366,365,16)
+ text('Treble staff',26,30,21,ink,'left',400,'Georgia')
+ text('Right hand · C4–C5',26,50,12,muted)
+ text('4/4 · Crotchets',363,35,13,green,'right',600)
+ line(13,65,377,65)
+ for(let i=0;i<5;i++){
+  line(42,135+i*15,366,135+i*15,'#929c8e')
+  text('FDBGE'[i],29,139+i*15,11,green,'center',650)
+ }
+ text('\uE050',46,180,60,ink,'left',400,'Bravura')
+ for(const y of [150,180])text('\uE084',86,y,60,ink,'left',400,'Bravura')
+ box(129,102,16,131,0,pale,null);line(137,102,137,233,green)
+ line(337,135,337,195,muted)
+ for(const [i,n] of [0,4,2,5,7].entries()){
+  const x=137+i*57,y=210-n*7.5,stem=n<6?1:-1
+  const color=i?ink:green
+  if(!n)line(x-12,y,x+12,y,ink,1.3)
+  c.beginPath();c.ellipse(x,y,8.6,5.5,-.3,0,Math.PI*2);c.fillStyle=color;c.fill()
+  line(x+7*stem,y,x+7*stem,y-stem*40,color,1.6)
+  const labelY=y+stem*22+4
+  box(x-8,labelY-13,16,17,4,card,null)
+  text('CDEFGAB'[n%7],x,labelY,14,color,'center',700)
+ }
+ line(13,244,377,244)
+ text('Paused',26,274,12,muted)
+ for(let i=0;i<4;i++){
+  box(145+i*27,258,21,21,11,i===0?green:'#eeeee5',null)
+  text(String(i+1),155.5+i*27,273,12,i===0?'white':muted,'center')
+ }
+ text('1 bar ahead',364,274,12,muted,'right')
+ line(13,292,377,292)
+ box(25,304,153,48,11,green,null)
+ text('▶   Resume',101,334,15,'white','center',650)
+ button('↺  Reset',269,306,96)
+ c.restore()
+}
+document.fonts.load('60px Bravura').finally(()=>document.querySelectorAll('canvas').forEach((canvas,i)=>paint(canvas,!!i)))
+</script>

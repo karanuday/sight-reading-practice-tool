@@ -44,28 +44,18 @@ test('the audio renderer keeps counting through tempo changes and past 32 beats'
   }
 });
 
-test('resuming within one sample of the next beat keeps a positive duration', () => {
-  const beats = [];
-  globalThis.currentFrame = 0;
-  const processor = new Processor({ processorOptions: { position: .99999 } });
-  processor.port.postMessage = beat => beats.push(beat);
-  processor.process([], [[new Float32Array(54000)]], { bpm: [72] });
-  assert.equal(beats[4].duration, 1 / sampleRate);
-  assert.equal(beats[5].time, beats[4].time + beats[4].duration);
-});
-
-test('four clicks precede each meter and resume preserves the remaining beat', () => {
+test('four clicks precede each meter and resume starts with a full downbeat', () => {
   for (const meter of [2, 3, 4]) {
-    for (const position of [0, 2.25]) {
+    for (const startBeat of [0, meter * 2]) {
       const beats = [];
       globalThis.currentFrame = 0;
-      const processor = new Processor({ processorOptions: { meter, position } });
+      const processor = new Processor({ processorOptions: { meter, startBeat } });
       processor.port.postMessage = beat => beats.push(beat);
       const samples = new Float32Array(16000 * 10);
       processor.process([], [[samples]], { bpm: [60] });
-      assert.deepEqual(beats.slice(0, 5).map(b => b.index), [-4, -3, -2, -1, position]);
+      assert.deepEqual(beats.slice(0, 5).map(b => b.index), [-4, -3, -2, -1, startBeat]);
       assert.equal(beats[4].time, 4);
-      assert.equal(beats[5].time, position ? 4.75 : 5);
+      assert.equal(beats[5].time, 5);
       for (const { index, time } of beats) {
         const start = time * 16000;
         const peak = Math.max(...samples.slice(start, start + 800));

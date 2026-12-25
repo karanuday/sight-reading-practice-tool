@@ -34,64 +34,70 @@
         </div>
         <span id="lookahead">1 bar ahead</span>
       </div>
-    </section>
-
-    <section class="transport" aria-label="Playback">
-      <div class="actions">
-        <button type="button" id="settings-toggle" aria-expanded="true" aria-controls="settings tempo-panel">Hide settings</button>
-        <button type="button" id="reset">Reset</button>
-        <button type="button" id="play"><span class="play-icon" aria-hidden="true"></span><span id="play-label">Start practice</span></button>
-      </div>
-      <div class="tempo" id="tempo-panel">
-        <label for="tempo">Tempo</label>
-        <button id="slower" type="button" aria-label="Decrease tempo by 1 BPM">−</button>
-        <output for="tempo" id="bpm">72 <small>BPM</small></output>
-        <button id="faster" type="button" aria-label="Increase tempo by 1 BPM">+</button>
-        <input id="tempo" type="range" min="40" max="200" value="72" aria-valuetext="72 BPM">
+      <div class="actions" role="group" aria-label="Playback">
+        <button type="button" id="play" title="Start practice"><span class="play-icon" aria-hidden="true"></span><span id="play-label" class="sr-only">Start practice</span></button>
+        <button type="button" id="reset" aria-label="Reset" title="Reset">
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4 10a8 8 0 1 1 1.5 7M4 4v6h6"/>
+          </svg>
+        </button>
       </div>
     </section>
-    <section class="controls" id="settings" aria-label="Practice settings">
-      <fieldset class="hand">
-        <legend>Hand</legend>
-        <div class="choice-row">
-          <label><input type="radio" name="clef" value="treble" checked><span>Treble <small>Right hand</small></span></label>
-          <label><input type="radio" name="clef" value="bass"><span>Bass <small>Left hand</small></span></label>
-        </div>
-      </fieldset>
 
-      <fieldset class="octaves">
-        <legend>Octaves</legend>
-        <div class="choice-row">
-          <label><input type="radio" name="octaves" value="1" checked><span>1</span></label>
-          <label><input type="radio" name="octaves" value="2"><span>2</span></label>
-        </div>
-      </fieldset>
-      <fieldset class="meter">
-        <legend>Time signature</legend>
-        <div class="choice-row">
-          <label><input type="radio" name="meter" value="2"><span>2/4</span></label>
-          <label><input type="radio" name="meter" value="3"><span>3/4</span></label>
-          <label><input type="radio" name="meter" value="4" checked><span>4/4</span></label>
-        </div>
-      </fieldset>
-      <fieldset class="intervals">
-        <legend>Intervals</legend>
-        <div class="choice-row">
-          <label><input type="checkbox" value="1" checked><span>Step <small>±1 note</small></span></label>
-          <label><input type="checkbox" value="2" checked><span>Skip <small>±2 notes</small></span></label>
-          <label><input type="checkbox" value="3" checked><span>Hop <small>±3 notes</small></span></label>
-          <label><input type="checkbox" value="4" checked><span>Jump <small>±4 notes</small></span></label>
-        </div>
-      </fieldset>
+    <section class="toolbar" aria-labelledby="settings-title">
+      <h2 id="settings-title">Settings</h2>
+      <div class="controls" id="settings">
+        <fieldset class="hand">
+          <legend>Hand</legend>
+          <div class="choice-row">
+            <label><input type="radio" name="clef" value="treble" aria-label="Treble Right hand" checked><span data-short="R">Treble <small>Right hand</small></span></label>
+            <label><input type="radio" name="clef" value="bass" aria-label="Bass Left hand"><span data-short="L">Bass <small>Left hand</small></span></label>
+          </div>
+        </fieldset>
 
-      <fieldset class="labels">
-        <legend>Labels</legend>
-        <div class="choice-row">
-          <label><input type="checkbox" id="lines"><span>Lines</span></label>
-          <label><input type="checkbox" id="notes"><span>Notes</span></label>
+        <fieldset class="octaves">
+          <legend>Octaves</legend>
+          <div class="choice-row">
+            <label><input type="radio" name="octaves" value="1" checked><span>1</span></label>
+            <label><input type="radio" name="octaves" value="2"><span>2</span></label>
+          </div>
+        </fieldset>
+        <fieldset class="meter">
+          <legend>Time signature</legend>
+          <select name="meter" aria-label="Time signature">
+            <option value="2">2/4</option>
+            <option value="3">3/4</option>
+            <option value="4" selected>4/4</option>
+          </select>
+        </fieldset>
+        <div class="tempo" id="tempo-panel">
+          <label for="tempo">Tempo</label>
+          <button id="slower" type="button" aria-label="Decrease tempo by 1 BPM">−</button>
+          <button type="button" id="bpm" title="Show tempo slider">72 <small>BPM</small></button>
+          <button id="faster" type="button" aria-label="Increase tempo by 1 BPM">+</button>
+          <input id="tempo" type="range" min="40" max="200" value="72" aria-valuetext="72 BPM">
         </div>
-      </fieldset>
+        <fieldset class="intervals">
+          <legend>Intervals</legend>
+          <div class="choice-row">
+            <label><input type="checkbox" value="1" checked><span>Step <small>±1 note</small></span></label>
+            <label><input type="checkbox" value="2" checked><span>Skip <small>±2 notes</small></span></label>
+            <label><input type="checkbox" value="3" checked><span>Hop <small>±3 notes</small></span></label>
+            <label><input type="checkbox" value="4" checked><span>Jump <small>±4 notes</small></span></label>
+          </div>
+        </fieldset>
+
+        <fieldset class="labels">
+          <legend>Labels</legend>
+          <div class="choice-row">
+            <label><input type="checkbox" id="lines"><span>Lines</span></label>
+            <label><input type="checkbox" id="notes"><span>Notes</span></label>
+          </div>
+        </fieldset>
+      </div>
+      <button type="button" id="settings-toggle" aria-expanded="false" aria-controls="settings" aria-label="Expand settings"></button>
     </section>
+
     <footer class="credit">Made by Karan Uday</footer>
   </main>
 </body>
