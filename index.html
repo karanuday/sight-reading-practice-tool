@@ -24,7 +24,7 @@
           <h2 id="staff-title">Treble staff</h2>
           <p id="range-label">Right hand · C4–C5</p>
         </div>
-        <div class="meter-label">4/4 <span>·</span> Crotchets</div>
+        <div class="meter-label"><span id="signature">4/4</span> <span>·</span> Crotchets</div>
       </div>
       <canvas id="staff" role="img" aria-label="Treble clef in four-four time, with scrolling quarter notes"></canvas>
       <div class="score-footer">
@@ -36,7 +36,21 @@
       </div>
     </section>
 
-    <section class="controls" aria-label="Practice settings">
+    <section class="transport" aria-label="Playback">
+      <div class="actions">
+        <button type="button" id="settings-toggle" aria-expanded="true" aria-controls="settings tempo-panel">Hide settings</button>
+        <button type="button" id="reset">Reset</button>
+        <button type="button" id="play"><span class="play-icon" aria-hidden="true"></span><span id="play-label">Start practice</span></button>
+      </div>
+      <div class="tempo" id="tempo-panel">
+        <label for="tempo">Tempo</label>
+        <button id="slower" type="button" aria-label="Decrease tempo by 1 BPM">−</button>
+        <output for="tempo" id="bpm">72 <small>BPM</small></output>
+        <button id="faster" type="button" aria-label="Increase tempo by 1 BPM">+</button>
+        <input id="tempo" type="range" min="40" max="200" value="72" aria-valuetext="72 BPM">
+      </div>
+    </section>
+    <section class="controls" id="settings" aria-label="Practice settings">
       <fieldset class="hand">
         <legend>Hand</legend>
         <div class="choice-row">
@@ -45,6 +59,21 @@
         </div>
       </fieldset>
 
+      <fieldset class="octaves">
+        <legend>Octaves</legend>
+        <div class="choice-row">
+          <label><input type="radio" name="octaves" value="1" checked><span>1</span></label>
+          <label><input type="radio" name="octaves" value="2"><span>2</span></label>
+        </div>
+      </fieldset>
+      <fieldset class="meter">
+        <legend>Time signature</legend>
+        <div class="choice-row">
+          <label><input type="radio" name="meter" value="2"><span>2/4</span></label>
+          <label><input type="radio" name="meter" value="3"><span>3/4</span></label>
+          <label><input type="radio" name="meter" value="4" checked><span>4/4</span></label>
+        </div>
+      </fieldset>
       <fieldset class="intervals">
         <legend>Intervals</legend>
         <div class="choice-row">
@@ -55,16 +84,13 @@
         </div>
       </fieldset>
 
-      <div class="transport">
-        <div class="tempo">
-          <label for="tempo">Tempo</label>
-          <button id="slower" type="button" aria-label="Decrease tempo by 1 BPM">−</button>
-          <output for="tempo" id="bpm">72 <small>BPM</small></output>
-          <button id="faster" type="button" aria-label="Increase tempo by 1 BPM">+</button>
-          <input id="tempo" type="range" min="40" max="200" value="72" aria-valuetext="72 BPM">
+      <fieldset class="labels">
+        <legend>Labels</legend>
+        <div class="choice-row">
+          <label><input type="checkbox" id="lines"><span>Lines</span></label>
+          <label><input type="checkbox" id="notes"><span>Notes</span></label>
         </div>
-        <button type="button" id="play"><span class="play-icon" aria-hidden="true"></span><span id="play-label">Start practice</span></button>
-      </div>
+      </fieldset>
     </section>
     <footer class="credit">Made by Karan Uday</footer>
   </main>

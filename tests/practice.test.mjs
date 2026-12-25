@@ -28,3 +28,18 @@ test('portrait shows four future beats and landscape adds whole bars', () => {
   assert.equal(staffSpacing(750, 112, true).beats, 8);
   assert.equal(staffSpacing(1020, 112, true).beats, 12);
 });
+
+test('two octaves allow crossing C while keeping both edges in range', () => {
+  for (const step of [1, 2, 3, 4]) {
+    assert.equal(nextNote(7, [step], () => .99, 14), 7 + step);
+    assert.equal(nextNote(14, [step], () => .99, 14), 14 - step);
+    assert.equal(nextNote(0, [step], () => 0, 14), step);
+  }
+});
+
+test('spacing keeps whole bars for every meter', () => {
+  for (const meter of [2, 3, 4]) {
+    assert.equal(staffSpacing(360, 112, false, meter).beats, meter);
+    assert.equal(staffSpacing(750, 112, true, meter).beats, 2 * meter);
+  }
+});
